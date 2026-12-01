@@ -14,15 +14,12 @@ Tick items off as you go. Items are grouped by area, with the most important fir
 - [ ] **Confirm the live URL.** Canonical, `og:url` and `og:image` assume `https://nabeeldevai.github.io/Portfolio/`. Check that the GitHub Pages site really lives there.
 - [ ] **Social preview image.** `og-image.png` is from the old design. Regenerate it from the new hero.
 
-## 2. Projects phase (the next big job)
+## 2. Projects phase
 
-- [ ] Rework Featured Projects (AEGiSS, EventBridge AI, Speech Pro). You called them very weak. Only the window frame was added; the content was not touched.
-- [ ] Rework the "More builds" grid.
-- [ ] **Eight project repo links still point to the old `github.com/NabeelSohail-30` account.** Update or move them to `NabeelDevAi`.
-- [ ] Explore Dominica has no public link.
-- [ ] The case studies show no metrics, because none were provided. Add real numbers only if you have them.
-- [ ] Source files to review: `projects/*.md` (aegiss, am-violation, disano, dominica, eventbridgeai, nehohouse, pyranex, seatswap, snipeitnow, `_template.md`).
-- [ ] The "How I Build" section was removed. If you want architecture detail later, decide whether it goes inside each case study.
+- [x] Projects reworked: card grid plus a detail window per project, data in `js/projects.js`. No GitHub or live links, since most work is private or client-owned.
+- [ ] Add more projects (candidates: rf-interline-web/mob, vision, GearFlow, PFMP-Flutter, MSc projects, AI search servers). Follow `PROJECTS.md`.
+- [ ] Add real screenshots (blurred or with sample data) to the detail windows if available.
+- [ ] Add real numbers only where they exist. None are confirmed for the client projects.
 
 ## 3. About section: content only you can give
 
