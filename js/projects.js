@@ -126,6 +126,45 @@
     },
 
     {
+      id: 'horizon',
+      title: 'Horizon',
+      cat: 'FinTech / Mobile',
+      icon: 'fa-coins',
+      tone: 4,
+      year: '2026',
+      type: 'Client project',
+      role: 'Led the project and built the backend; a Flutter developer built the app with me',
+      status: 'Delivered, live in public use',
+      tagline: 'A personal-finance app that forecasts your balance up to ten years ahead.',
+      problem: 'Budgeting apps show where money went. People planning a big change, such as a move or a house, need to see where their balance is heading.',
+      built: 'A Flutter app for Android and iOS on a Python backend with PostgreSQL. Users set a balance and recurring income and expenses, and the app projects their cash forward month by month. They can then create what-if plans and compare them with their base plan. I led the project, designed the architecture and built the whole backend and database. The app was built with a Flutter developer, and I worked on its structure, fixes and API integration.',
+      features: [
+        'Forecasts up to 10 years, with income, expenses and net flow broken down by month',
+        'What-if plans that inherit the base plan, then override, remove or add transactions',
+        'Side-by-side plan comparison, with a list of what is driving the difference',
+        'Recurring items on any schedule, including custom ones such as every 4 months',
+        'English and Arabic, with full right-to-left layout',
+        'Free and Pro plans, CSV data export, profile photo and account deletion'
+      ],
+      flow: [
+        ['APP', 'Flutter on Android and iOS (Riverpod, Dio)'],
+        ['API', 'FastAPI over HTTPS, JWT access and refresh tokens'],
+        ['ENGINE', 'Pure forecast and compare code, no framework imports', 'core'],
+        ['DATABASE', 'PostgreSQL, schema managed by Alembic migrations', 'store']
+      ],
+      highlight: {
+        h: 'Keeping the forecast maths pure',
+        p: 'The forecast engine takes plain values and returns plain values, with no database or web framework code inside it, so it can be tested on its own. Monthly items always count from the original start date. A bill on the 31st lands on the last day of shorter months and then goes back to the 31st, instead of drifting to the 28th for good.'
+      },
+      stack: {
+        'Mobile': ['Flutter', 'Dart', 'Riverpod', 'Dio', 'GoRouter'],
+        'Backend': ['Python', 'FastAPI', 'SQLAlchemy 2', 'Alembic', 'Argon2'],
+        'Database': ['PostgreSQL'],
+        'Hosting': ['DigitalOcean droplet', 'Managed Postgres', 'Nginx', 'systemd']
+      }
+    },
+
+    {
       id: 'speechpro',
       title: 'Speech Pro',
       cat: 'HealthTech',
