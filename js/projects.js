@@ -9,6 +9,54 @@
 
   var PROJECTS = [
     {
+      id: 'urdu-chunker',
+      title: 'Urdu RAG Chunker',
+      cat: 'AI / RAG',
+      icon: 'fa-file-alt',
+      tone: 1,
+      year: '2026',
+      type: 'Work project',
+      role: 'Designed and built alone',
+      status: 'Delivered, in use',
+      tagline: 'Claude splits Urdu religious texts into meaningful chunks for a RAG app.',
+      problem: 'Fixed-size chunking cuts Urdu religious texts mid-ruling or mid-story, so a RAG app retrieves fragments that make no sense on their own.',
+      built: 'A chunking pipeline where Claude, working as a cowork agent, reads each book page by page and decides the chunk boundaries itself. I wrote the segmentation rules and a small resume-safe Python runner. The runner never decides anything. It only moves text in and out of files and checks what Claude returns.',
+      features: [
+        'Chunks follow meaning: a complete masla, a question with its answer, a hadees with its explanation, or a whole story',
+        'Target of 150 to 400 words, a hard limit of 600, and never a cut in the middle of a sentence',
+        'Headings stay with the chunk they introduce. Poetry, Arabic quotes with their translation, and Q&A pairs stay together',
+        'Passages that run across page breaks are carried forward, so a page break is never a boundary by itself',
+        'Contents pages, title pages, adverts and publisher notes are tagged as garbage, so they never reach the index',
+        'Resumes after a dropped session from a small state file, with the batch size set by an environment variable'
+      ],
+      flow: [
+        ['PAGES', 'Book pages as JSON, one or a few per turn'],
+        ['SEGMENT', 'Claude applies the rules and returns boundaries', 'core'],
+        ['VERIFY', 'Python finds each snippet in the source by exact match'],
+        ['CHUNKS', 'Append-only log, then a final output.json', 'store']
+      ],
+      highlight: {
+        h: 'Claude never retypes the text',
+        p: 'For each chunk Claude returns only the page range, a topic and a short verbatim snippet from the start and the end. The runner locates those snippets in the original by exact string match. If one does not match, nothing is written and the turn is retried, so a misquoted word cannot slip into the corpus. The runbook is also honest about scale: for thousands of pages this agent loop is the wrong tool, and the same rules are better run through the API with parallel workers.'
+      },
+      metrics: {
+        title: 'Results from my own testing',
+        head: ['Measure', 'Result'],
+        rows: [
+          ['Test corpus', '100 Urdu books, 1,000 fatawa, 1 para of Tafseer, 500 ahadees'],
+          ['Chunk quality', '98% well-formed, semantically meaningful chunks'],
+          ['RAG accuracy', '70% to 85% overall after switching to these chunks']
+        ],
+        note: 'Reported from my own test runs. These figures are not stored in the repo.'
+      },
+      stack: {
+        'AI': ['Claude (cowork agent)', 'Prompted segmentation rules'],
+        'Pipeline': ['Python 3', 'JSON and JSONL state files'],
+        'Language': ['Urdu', 'Arabic quotations']
+      }
+    },
+
+    {
       id: 'aegiss',
       title: 'AEGiSS',
       cat: 'AI / Computer Vision',
