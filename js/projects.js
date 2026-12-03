@@ -9,6 +9,84 @@
 
   var PROJECTS = [
     {
+      id: 'pms-policy-search',
+      title: 'PMS Policy Search',
+      cat: 'AI / RAG',
+      icon: 'fa-building',
+      tone: 4,
+      year: '2026',
+      type: 'Work project',
+      role: 'Architect and sole developer, from R&D to production',
+      status: 'Delivered',
+      tagline: 'Role-aware semantic search over policy documents for a Performance Management System.',
+      problem: 'Users of a Performance Management System (PMS) ask policy questions in their own words, and the answer a person may see depends on their role. Plain keyword search ignores both.',
+      built: 'I designed and built this API alone, from R&D to production. The PMS sends policy text in with the roles allowed to see it. The server chunks it, embeds it and stores it in Qdrant. At search time it rewrites the question, searches only the chunks that role may see, and has an LLM drop weak matches before returning the rest.',
+      features: [
+        'Indexing endpoint that takes text, a language, a source id and a list of role ids, then chunks, embeds and upserts it in batches with a fallback when a batch fails',
+        'Role-based access at the vector level: every chunk stores its role ids, and every search filters on language and on the caller\'s role',
+        'A query rewrite step turns a long, personal question into one short policy question in the target language',
+        'Search returns the top 50 matches, drops those under a score threshold, then an LLM filters them in batches of 10',
+        'Chunking tuned for Urdu text, with newline-aware splitting, token-range merging and Urdu stop-word and stem lists',
+        'Every endpoint needs an API key header, and queries are sanitised and length-capped before they reach the LLM'
+      ],
+      flow: [
+        ['QUESTION', 'Sanitised, then rewritten as one policy question'],
+        ['SEARCH', 'Qdrant search filtered by language and role', 'core'],
+        ['FILTER', 'Score threshold, then an LLM relevance check'],
+        ['RESULTS', 'Relevant policy chunks with scores', 'store']
+      ],
+      highlight: {
+        h: 'Access control lives in the vector store',
+        p: 'The role filter is part of the Qdrant query, so a chunk a role may not see is never retrieved, instead of being retrieved and hidden afterwards. The same service shape as AI Search Server was reused here, with role filtering added.'
+      },
+      stack: {
+        'Backend': ['Django', 'Django REST Framework', 'Python'],
+        'Search': ['Qdrant', 'OpenAI text-embedding-3-large', 'LangChain'],
+        'AI': ['OpenAI GPT-4.1 mini'],
+        'NLP': ['tiktoken', 'Urdu stop-word and stemming lists']
+      }
+    },
+
+    {
+      id: 'ai-search-server',
+      title: 'AI Search Server',
+      cat: 'AI / Search API',
+      icon: 'fa-layer-group',
+      tone: 2,
+      year: '2026',
+      type: 'Work project',
+      role: 'Architect and sole developer, from R&D to production',
+      status: 'Delivered',
+      tagline: 'The core API server behind our AI search systems, serving all our AI services and APIs.',
+      problem: 'Keyword search over a large Urdu religious library misses questions that are worded differently from the text. The team also needed a way to index new documents and to turn their videos into transcripts.',
+      built: 'I architected and built this alone, from the first R&D experiments to production. It is the core API server for our AI search systems, run as a microservice, which is why it is named for the whole family of AI services and APIs it backs. It is a Django REST backend with three parts: search endpoints, indexing endpoints and a video transcription endpoint. Documents live in a Qdrant vector database, with no relational models. The search went through three versions, from LLM-filtered dense search to hybrid dense and BM25 retrieval. Other services call it and authenticate with an API key header.',
+      features: [
+        'Three search versions side by side: v1 refines the query with an LLM and filters results in batches, v2 filters by a score threshold only, and v3 is hybrid',
+        'Hybrid retrieval in v3: OpenAI dense vectors and BM25 sparse vectors, merged with reciprocal rank fusion in Qdrant',
+        'Query clean-up before search: input is sanitised and length-capped, and the LLM strips names and stories and returns the query in the target language',
+        'Load-more pagination that keeps no server state: the caller sends back the result set and the batch number',
+        'Indexing API that chunks Urdu text by token range (300 to 500), embeds it and upserts it to Qdrant, and also deletes chunks',
+        'Transcription endpoint: downloads an .mp4 after an address safety check, runs ElevenLabs speech-to-text with speaker labels, and posts the transcript to a callback URL'
+      ],
+      flow: [
+        ['QUERY', 'Sanitised, then refined by an LLM (v1)'],
+        ['RETRIEVE', 'Dense and BM25 search in Qdrant, fused with RRF', 'core'],
+        ['FILTER', 'LLM or score threshold drops weak matches'],
+        ['RESULTS', 'Ranked chunks with token counts, from Qdrant', 'store']
+      ],
+      highlight: {
+        h: 'Token usage is returned with every search',
+        p: 'Each response reports the query and prompt token counts, so the calling service can watch LLM cost per search. The v1 filter stops at the first batch of 10 that has any relevant result, which keeps cost down but can hide later matches. That is why v2 and v3 drop LLM filtering.'
+      },
+      stack: {
+        'Backend': ['Django', 'Django REST Framework', 'Python'],
+        'Search': ['Qdrant', 'OpenAI embeddings', 'FastEmbed BM25', 'LangChain'],
+        'AI': ['OpenAI GPT-4.1 mini', 'ElevenLabs Scribe'],
+        'NLP': ['urduhack', 'tiktoken']
+      }
+    },
+
+    {
       id: 'urdu-chunker',
       title: 'Urdu RAG Chunker',
       cat: 'AI / RAG',
@@ -100,6 +178,45 @@
         'AI / Vision': ['YOLO (Ultralytics)', 'OpenCV'],
         'Backend': ['Django', 'Django Channels (ASGI)', 'SQLite'],
         'Frontend': ['Bootstrap 5', 'WebSockets']
+      }
+    },
+
+    {
+      id: 'urdu-ai-search',
+      title: 'Urdu AI Search',
+      cat: 'AI / RAG',
+      icon: 'fa-comments',
+      tone: 6,
+      year: '2025',
+      type: 'Work project',
+      role: 'Designed and built alone, full stack',
+      status: 'Delivered',
+      tagline: 'A multi-source RAG app: chat with Urdu, English and Quran content, with a data-entry panel.',
+      problem: 'Answers had to come from the organisation\'s own religious texts, not from a general chatbot, and each kind of source needed its own search and its own people using it.',
+      built: 'A full Django web app, not only a backend. It has a chat page for each source, a login that sends each user to the chat they are allowed to use, and a panel where staff upload and edit the content that gets indexed. Each chat searches its own index, builds a prompt from the best matches and asks an LLM to answer from them only. I designed and built all of it myself.',
+      features: [
+        'Seven chat modes on one codebase: English, Urdu books, Urdu fatwa, Urdu muzakra, FOA, Quran tafseer and multilingual',
+        'Each user profile has a role, and login sends the user to the chat for that role. Chat history is saved per user and per mode',
+        'Retrieval from Elasticsearch indexes, one per source, using OpenAI 3072-dimension embeddings. The English and FOA chats use a local multilingual e5 model instead',
+        'A separate fatwa search page on Pinecone, with an LLM relevance filter and a cross-encoder re-ranker in front of the results',
+        'Urdu text is cleaned before embedding, with stop-word removal and a simple rule-based stemmer',
+        'Staff panel to upload DOCX files, which are split by heading into chunks, embedded and indexed. Chunks can be viewed, edited and deleted'
+      ],
+      flow: [
+        ['QUESTION', 'Cleaned, then turned into a vector'],
+        ['SEARCH', 'Nearest chunks from the source\'s own index', 'core'],
+        ['PROMPT', 'Matches packed into a token-limited prompt'],
+        ['ANSWER', 'LLM answers only from the content, and the chat is saved', 'store']
+      ],
+      highlight: {
+        h: 'Answer only from the content',
+        p: 'The system prompt tells the model to answer only from the retrieved text and to say "I don\'t know" otherwise. Prompts are counted in tokens and trimmed to a limit per mode. This was my first RAG build, and its limits led to later work: one index and chat view per source became a shared search API, and fixed heading-based chunks became the meaning-based chunking in my Urdu RAG Chunker.'
+      },
+      stack: {
+        'Backend': ['Django', 'Django REST Framework', 'SQLite', 'Python'],
+        'Search': ['Elasticsearch', 'Pinecone', 'OpenAI embeddings', 'multilingual-e5', 'LangChain'],
+        'AI': ['OpenAI GPT-4o mini', 'Cross-encoder re-ranker'],
+        'NLP': ['urduhack', 'tiktoken']
       }
     },
 
@@ -349,6 +466,45 @@
         'Backend': ['Laravel 12', 'MySQL', 'Queues'],
         'Frontend': ['Blade', 'Tailwind CSS 4', 'Vite'],
         'Email': ['SendGrid', 'OTP verification']
+      }
+    },
+
+    {
+      id: 'book-your-spot',
+      title: 'BookYourSpot',
+      cat: 'Web Platform',
+      icon: 'fa-map-marked-alt',
+      tone: 5,
+      year: '2026',
+      type: 'Personal project',
+      role: 'Designed and built alone, end to end',
+      status: 'Built as a startup idea, never launched',
+      tagline: 'A booking platform for sports and gaming venues, with owner approval for every request.',
+      problem: 'Snooker halls, futsal courts and gaming zones in Karachi take bookings by phone and message, with no shared view of prices or free slots. I wanted a place where players can see both and venue owners stay in control.',
+      built: 'I wrote the full requirements document first, then built the whole platform from it: a three-role web app for customers, venue owners and an admin. A customer picks a spot, sees live slots and prices, and sends a request. The owner approves or rejects it, and a request that gets no answer expires by itself. Payment is at the venue, so there is no payment gateway. I built it as a startup idea and never took it live.',
+      features: [
+        'Three roles with their own areas: customers book, owners run venues, games and spots, and an admin approves venues and sees platform reports',
+        'Search by category, area, price and availability. Guests can see real prices and free slots, and only sending a request needs an account',
+        'Owner response deadline worked out from the booking time, so a request for Saturday night expires Saturday morning and a same-day one expires within hours',
+        'When an owner approves a booking, every other overlapping pending request is rejected automatically, under a database row lock so two approvals cannot both win',
+        'Conflict handling when an owner blocks or deactivates a spot over confirmed bookings: the owner settles each one by hand, while a venue suspension cancels them automatically',
+        'Scheduled jobs every minute to expire, complete and remind bookings, plus an in-app notification centre and an audit log'
+      ],
+      flow: [
+        ['REQUEST', 'Customer picks a spot and slot, and sends a request'],
+        ['APPROVE', 'Owner approves or rejects before the deadline', 'core'],
+        ['LIFECYCLE', 'Expire, remind, complete or flag a no-show on a schedule'],
+        ['RECORD', 'Notifications, audit log and admin reports', 'store']
+      ],
+      highlight: {
+        h: 'The requirements document contradicted itself',
+        p: 'Three edge cases in my own spec disagreed on whether a confirmed booking is cancelled when its spot is blocked. I resolved them with one rule: the cause decides. An owner-made clash stays open for the owner to settle with the customer, and a venue suspension cancels automatically. The reasoning is written in the code.'
+      },
+      stack: {
+        'Backend': ['Laravel 13', 'PHP 8.3', 'MySQL'],
+        'Frontend': ['Blade', 'Custom CSS', 'Vanilla JavaScript'],
+        'Jobs': ['Laravel scheduler', 'Queued notifications'],
+        'Quality': ['PHPUnit feature tests', 'Concurrency tests']
       }
     },
 
