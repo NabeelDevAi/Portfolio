@@ -20,6 +20,8 @@ Copy this into the `PROJECTS` array. Fields marked optional can be deleted.
 ```js
 {
   id: 'short-slug',                 // lowercase, a-z 0-9 and dashes; used in the URL hash
+  tags: ['ai', 'web'],              // which tabs it appears in: 'ai' | 'web' | 'proto' (one or more)
+  featured: false,                  // true = shown on the default Featured tab (see rubric below)
   title: 'Project Name',
   cat: 'AI / Computer Vision',      // short category label
   icon: 'fa-shield-alt',            // MUST be from the icon list below
@@ -58,7 +60,46 @@ Copy this into the `PROJECTS` array. Fields marked optional can be deleted.
 }
 ```
 
-Order in the array is the order on the page. The newest or strongest AI work goes first.
+Order in the array is the order on the page, in every tab. Put the best and most
+relevant work first, with a few web projects mixed in near the top so the first
+screen is never all one kind. Featured projects come before the rest.
+
+## Tabs and the Featured rubric
+
+The projects section opens on **Featured**. The other tabs are **AI & Agents**
+(`ai`), **Web & Mobile** (`web`), **Prototypes & experiments** (`proto`) and **All**.
+A project can carry several tags, so it can show in more than one tab. Every
+prototype, proof of concept or never-launched project gets `'proto'`.
+
+There is no fixed limit on Featured. A project is `featured: true` when it passes
+every gate and scores at least 5.
+
+**Gates (all required)**
+1. It reached real use: delivered, live, in production or in use. Not a prototype, proof of concept or never-launched project.
+2. Nabeel's ownership was real: sole engineer, architect or lead.
+3. The card has a genuine technical decision to show in its `highlight`, not filler.
+
+**Score (add up)**
+
+| Signal | Points |
+|---|---|
+| Live with real users, or in production | 2 |
+| Delivered to a client or team | 1 |
+| Non-trivial engineering (agents, RAG, vision pipeline, concurrency, payments) | 1 to 2 |
+| Built in the last 18 months | 1 |
+| Sole engineer or architect, from R&D to delivery | 1 |
+| Fits what Nabeel wants to be hired for: AI engineering first, then full-stack delivery | 1 |
+
+**Balance check.** The audience is employers and freelancers, with the weight on AI.
+Featured should lean towards AI, with a good spread of web and mobile. Every domain
+tab needs at least two featured projects. If one has none, promote its best.
+
+**Overrides.** Two projects are featured on purpose even though they miss a gate:
+EventBridge AI (launched, then shelved, but it shows founder-level work) and AEGiSS
+(a final-year project, but a strong vision system). Record any new override here.
+
+**Review.** When a project is more than about 24 months old and clearly beaten by newer
+work, drop `featured` to `false`. It stays in All and its topic tab.
 
 ### Card colours (`tone`)
 
