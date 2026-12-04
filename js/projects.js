@@ -48,6 +48,45 @@
     },
 
     {
+      id: 'kpi-chat-agent',
+      title: 'KPI Chat Agent',
+      cat: 'Agentic AI',
+      icon: 'fa-robot',
+      tone: 5,
+      year: '2026',
+      type: 'Work project',
+      role: 'Sole engineer and decision-maker, from R&D to MVP',
+      status: 'MVP delivered',
+      tagline: 'An agent that collects KPI numbers from field reporters over WhatsApp, in Urdu or English.',
+      problem: 'Field reporters send their weekly activity counts as free-form chat messages in Urdu script, Roman Urdu or English. Someone has to read them, pull out the numbers and chase whatever is missing.',
+      built: 'I built this alone, from R&D to a delivered MVP, and made every design decision. A reporter messages a registered number. The agent works out which KPIs the message answers, saves them straight away, and asks for the next missing one, replying in the language the reporter used. It follows a written spec, and I built a dashboard that traces every turn so the agent can be inspected and debugged.',
+      features: [
+        'A LangGraph workflow of 11 nodes with conditional routing, covering four cases: a full report, a partial one, no data and an already complete one',
+        'Two LLM calls per turn: JSON-mode extraction, then a reply written in the reporter\'s own language and script',
+        'Guardrails on what the model returns: unknown KPI ids are dropped, Urdu and Arabic digits are converted, and negative or non-integer values are rejected and re-asked',
+        'Values are saved as soon as they are extracted, and the pending list is always rebuilt from what is saved, so a crash resumes where it stopped',
+        'A KPI the reporter dodges twice is deferred, and the agent circles back to it once after the first full pass',
+        'A monitoring dashboard with a chat simulator and a full trace of each turn: node timings, both LLM calls with tokens, and every inbound and outbound request'
+      ],
+      flow: [
+        ['MESSAGE', 'Webhook receives text from a registered number'],
+        ['EXTRACT', 'LLM finds values, and code validates them', 'core'],
+        ['SAVE', 'Values stored at once, pending list rebuilt'],
+        ['REPLY', 'Next question or summary, in the reporter\'s language', 'store']
+      ],
+      highlight: {
+        h: 'The model proposes, the code decides',
+        p: 'The LLM only suggests values. Ordinary code checks each one against the list of KPIs still pending and against the rules for a valid count before anything is saved, and the prompt forbids inventing numbers. The 36 tests mock the LLM, and I checked live extraction quality by hand in the simulator. I did not measure an accuracy figure.'
+      },
+      stack: {
+        'Agent': ['LangGraph', 'OpenAI GPT-4.1 mini'],
+        'Backend': ['Django', 'Python', 'SQLite'],
+        'Interface': ['Webhook API', 'Monitoring dashboard', 'Chat simulator'],
+        'Quality': ['36 automated tests']
+      }
+    },
+
+    {
       id: 'ai-search-server',
       title: 'AI Search Server',
       cat: 'AI / Search API',
@@ -217,6 +256,43 @@
         'Search': ['Elasticsearch', 'Pinecone', 'OpenAI embeddings', 'multilingual-e5', 'LangChain'],
         'AI': ['OpenAI GPT-4o mini', 'Cross-encoder re-ranker'],
         'NLP': ['urduhack', 'tiktoken']
+      }
+    },
+
+    {
+      id: 'info-extractor',
+      title: 'User Info Extractor',
+      cat: 'AI / LLM',
+      icon: 'fa-users',
+      tone: 3,
+      year: '2026',
+      type: 'Work project',
+      role: 'Built the prototype',
+      status: 'Prototype for a work project',
+      tagline: 'Paste a message in Roman Urdu or English and get the person\'s details back as structured JSON.',
+      problem: 'People share their details in free-form messages: a name, a phone number, an address and their education, all mixed into sentences. Typing each one into a form by hand is slow.',
+      built: 'A small Streamlit app that I built as a prototype for a work project. You paste a message, and an LLM returns the details in a fixed JSON schema. The app shows them as cards next to the cost of the request, and lets you download the JSON.',
+      features: [
+        'A fixed schema for name, phone, email, address and a list of education entries, with null for anything not found',
+        'Details that do not fit the schema go into an "other" field instead of being dropped',
+        'Phone numbers are normalised to digits and emails to lowercase',
+        'JSON-only output with temperature 0, so the response can be parsed without clean-up',
+        'Shows input and output tokens and the cost of every request, so the price per extraction is visible',
+        'Clear messages for rate limits, configuration errors and bad JSON, with the raw JSON viewable and downloadable'
+      ],
+      flow: [
+        ['MESSAGE', 'Free text pasted in'],
+        ['EXTRACT', 'LLM returns JSON in a fixed schema', 'core'],
+        ['CLEAN', 'Phone and email normalised, gaps left empty'],
+        ['SHOW', 'Cards, request cost and a JSON download', 'store']
+      ],
+      highlight: {
+        h: 'The cost is shown with every result',
+        p: 'The prototype uses the smallest model, GPT-4.1 nano, and prints the token counts and the price of each extraction. That made it easy to judge whether the approach was cheap enough before building more around it. It is a prototype only: there is no evaluation of accuracy.'
+      },
+      stack: {
+        'App': ['Python', 'Streamlit'],
+        'AI': ['OpenAI GPT-4.1 nano', 'JSON-mode structured output']
       }
     },
 
