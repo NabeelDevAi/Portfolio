@@ -9,6 +9,45 @@
 
   var PROJECTS = [
     {
+      id: 'kpi-reporting-agent',
+      title: 'KPI Reporting Agent',
+      cat: 'Agentic AI',
+      icon: 'fa-chart-bar',
+      tone: 2,
+      year: '2026',
+      type: 'Work project',
+      role: 'Sole engineer and decision-maker, from R&D to production',
+      status: 'Delivered, production-ready',
+      tagline: 'A LangGraph agent that answers KPI report questions in plain language, in Urdu or English.',
+      problem: 'Staff needed KPI reports at the right place and time, and had to know which report to open, which period to pick and where they sat in the organisation. They wanted to ask in their own words and get the report back.',
+      built: 'I built this alone, from R&D to a production-ready delivery, and made every design decision. It is the backend for an internal Angular app. A user types a question, and the agent works out whether it is a report request, a follow-up about a report already on screen or an Excel export. It asks for whatever is missing, fetches the live report from the KPI API and answers in the user\'s language.',
+      features: [
+        'Five compiled LangGraph state machines: one for a fresh request and four that resume a conversation exactly where it paused, for parameters, report frequency, KPI choice or a place in the hierarchy',
+        'Strict parameter extraction: the model may only use what the user actually said, and the prompt forbids filling in dates from the system clock, so a missing value is asked for instead of guessed',
+        'Drill-down by place name: a user anchored at one level of the organisation can ask for any level below it. Typed names such as "Ward 5" are fuzzy-matched, ambiguous ones are put back to the user, and the search can never go above their own level',
+        'Follow-up questions answered from the report already fetched, a fetch followed by a question in one message, and a styled Excel export built from the report table',
+        'Replies in the language the user writes in, or a fixed language when the client asks for one, including the guard and error messages',
+        'Production plumbing: API key auth, structured agent and audit logs, and a login-protected log viewer that shows the trace of every request'
+      ],
+      flow: [
+        ['QUESTION', 'Intent and report type worked out by the model'],
+        ['RESOLVE', 'Parameters, period and place collected over turns', 'core'],
+        ['FETCH', 'Live report pulled from the KPI API'],
+        ['ANSWER', 'Report, answer or Excel file, in the user\'s language', 'store']
+      ],
+      highlight: {
+        h: 'The server holds no session at all',
+        p: 'The Angular client sends the full conversation state with every request, and the server rebuilds the agent state from it and sends it back updated. That is why there are separate resume graphs: each one starts from the node a paused question belongs to. Where the answer needs no judgement, such as an HTML report that is already formatted, the model is skipped to save tokens.'
+      },
+      stack: {
+        'Agent': ['LangGraph', 'LangChain', 'OpenAI GPT-4.1'],
+        'Backend': ['Django 6', 'Python', 'REST API'],
+        'Output': ['openpyxl Excel export', 'HTML reports'],
+        'Operations': ['API key auth', 'Structured audit logs', 'Trace viewer']
+      }
+    },
+
+    {
       id: 'pms-policy-search',
       title: 'PMS Policy Search',
       cat: 'AI / RAG',
@@ -174,6 +213,44 @@
     },
 
     {
+      id: 'anpr-service',
+      title: 'ANPR Plate Reader',
+      cat: 'AI / Computer Vision',
+      icon: 'fa-crosshairs',
+      tone: 3,
+      year: '2026',
+      type: 'Work project',
+      role: 'Built the plate-reading service',
+      status: 'Delivered, in use',
+      tagline: 'The number-plate reading service inside a parking entry and exit automation system.',
+      problem: 'A parking system that logs vehicles in and out needs the plate number read reliably from a photo taken at the gate, on real plates that are dirty, faded, tilted or hand-painted.',
+      built: 'The wider system is a parking automation product. My part was the licence-plate detection and reading service. It takes a photo from the web app over a REST API, finds the plate, reads it and returns the number with a confidence score. When the photo is not good enough it says what the operator should fix. It runs on CPU, in memory, and is in daily use.',
+      features: [
+        'A two-stage pipeline: a YOLO plate detector finds the plate, then a dedicated plate-OCR model reads the characters, both running on ONNX so the service needs no GPU and no PyTorch',
+        'Quality gates before and after detection that reject blurry, dark, glared or too-small frames and answer with an instruction, such as moving the camera closer, instead of a wrong number',
+        'Several image clean-up variants tried in turn for hard plates: deskewing, opposite-polarity, faded, marker-painted and hollow fonts. A valid, confident read stops the search so normal plates stay fast',
+        'Two-line plates are split into rows and read separately, and the small province and year text is dropped by size',
+        'Post-processing built for Pakistani plates: province and government words are stripped, and letter and digit look-alikes are corrected using the registration format',
+        'A small API for the web team: shared-key auth, size and type limits, three plate fields for display and matching, and a "low confidence" flag that tells the operator to confirm. Photos are never written to disk, and each request is traceable by an id'
+      ],
+      flow: [
+        ['PHOTO', 'Image sent by the web app over the API'],
+        ['CHECK', 'Quality gates reject unusable frames with a clear message'],
+        ['DETECT AND READ', 'Plate found, cleaned up and read, with variants for hard plates', 'core'],
+        ['RESULT', 'Plate number, confidence and box, or what to fix', 'store']
+      ],
+      highlight: {
+        h: 'A good read is never overridden',
+        p: 'The extra clean-up variants exist for plates that are hard to read, but they could also flip a correct read to a wrong one that happens to look valid. So a read that already forms a valid plate is kept, and a later variant has to be clearly more confident to replace it. That keeps results repeatable from one frame to the next, which matters at a gate where the same car may be scanned twice.'
+      },
+      stack: {
+        'Service': ['Django', 'Python', 'REST API'],
+        'Vision': ['YOLOv9 plate detector', 'fast-plate-ocr', 'ONNX Runtime', 'OpenCV'],
+        'Operations': ['Shared-key auth', 'Request tracing', 'In-memory processing']
+      }
+    },
+
+    {
       id: 'aegiss',
       title: 'AEGiSS',
       cat: 'AI / Computer Vision',
@@ -293,6 +370,44 @@
       stack: {
         'App': ['Python', 'Streamlit'],
         'AI': ['OpenAI GPT-4.1 nano', 'JSON-mode structured output']
+      }
+    },
+
+    {
+      id: 'content-verify',
+      title: 'Content Verify',
+      cat: 'AI / Computer Vision',
+      icon: 'fa-shield-alt',
+      tone: 4,
+      year: '2025',
+      type: 'Work project',
+      role: 'Designed and built alone, end to end',
+      status: 'Early proof of concept',
+      tagline: 'Checks whether an uploaded image or audio clip matches official content, by similarity.',
+      problem: 'Images and recordings get re-shared and re-used, and there was no quick way to check whether a given file matches official material.',
+      built: 'I built this alone as an early proof of concept. Official images and audio clips are uploaded once and turned into fingerprints. A file someone wants checked gets the same treatment, is compared against every stored fingerprint, and comes back as a ranked list of matches with similarity scores.',
+      features: [
+        'Image matching that combines two signals: a perceptual hash, which catches near-copies, and VGG16 deep features, which catch visual similarity',
+        'The two image scores are blended 40% hash and 60% features, and anything at 80% or above is returned as a match, ranked by score',
+        'Audio matching from MFCC and chroma features of the clip, compared by cosine similarity with an 80% threshold',
+        'Admin pages to upload the official images and audio library, with the hash created automatically when an image is saved',
+        'The image check can also search the profile pictures held in an existing member database, and shows each match next to its picture',
+        'A results page for each check showing the score breakdown, so a match can be judged by eye'
+      ],
+      flow: [
+        ['UPLOAD', 'Image or audio clip to be checked'],
+        ['FINGERPRINT', 'Hash and deep features, or MFCC and chroma', 'core'],
+        ['COMPARE', 'Similarity against every stored item'],
+        ['RESULTS', 'Matches at 80% or above, ranked by score', 'store']
+      ],
+      highlight: {
+        h: 'Two signals are better than one',
+        p: 'A hash alone fails when an image is resized or recoloured, and deep features alone can match images that only look alike. Blending both was my attempt to get the best of each. The 40/60 weights and the 80% threshold are hand-picked, with no accuracy testing behind them. This was a proof of concept, and the next step would have been an index instead of comparing against every record, and a test set to tune the threshold.'
+      },
+      stack: {
+        'Backend': ['Django', 'Python', 'MySQL'],
+        'Vision': ['TensorFlow / Keras (VGG16)', 'ImageHash', 'scikit-learn'],
+        'Audio': ['librosa (MFCC, chroma)']
       }
     },
 
@@ -677,6 +792,84 @@
       stack: {
         'Frontend': ['HTML5', 'CSS3', 'Vanilla JavaScript'],
         'Hosting': ['cPanel']
+      }
+    },
+
+    {
+      id: 'dialogflow-chatbots',
+      title: 'Dialogflow Chatbot Prototypes',
+      cat: 'Chatbots',
+      icon: 'fa-comments',
+      tone: 6,
+      year: '2023 to 2024',
+      type: 'Work project',
+      role: 'Built the chatbot back ends alone',
+      status: 'Early prototypes',
+      tagline: 'Six intent-based Dialogflow bots for donations, a book library and a school network.',
+      problem: 'Several teams wanted a chatbot on their website or Telegram to answer common questions, take donation details and hand out links, without staff replying one message at a time.',
+      built: 'These were my first chatbot builds, and I wrote the webhook back end for each. Dialogflow understands what the user means and picks an intent, and my server decides what to reply and what to save. The donation bot went through three versions: an information bot, a bot that fills in a donation form in chat, and a Laravel rewrite. There are also a book-download bot, a school-network bot and an early skeleton for a publisher\'s ordering bot.',
+      features: [
+        'A webhook for each bot that routes on the intent name and returns rich replies: quick-reply chips, link buttons and cards',
+        'A donation bot that walks the user through every payment route, with its own intent for card, QR code, microfinance and each bank transfer, plus a Telegram version',
+        'A donation form filled in through chat: phone, name, email, donation type, amount and currency. Each answer is checked and saved against the Dialogflow session, and a payment link is built from the details',
+        'Returning donors are recognised by phone number and asked to confirm their saved details instead of typing them again',
+        'A book-download bot that fuzzy-matches what the user types against a catalogue by edit distance, asks them to confirm the title, and returns the download link, keeping the match in a Dialogflow context',
+        'A school-network bot with about twenty intents: campuses by country, admission steps, age criteria, test syllabus, prospectus and contact details'
+      ],
+      flow: [
+        ['MESSAGE', 'User writes on the website or Telegram'],
+        ['INTENT', 'Dialogflow works out what the user means'],
+        ['WEBHOOK', 'My server validates, saves and chooses the reply', 'core'],
+        ['REPLY', 'Chips, buttons and links, with donor data in a database', 'store']
+      ],
+      flowTitle: 'How the bots worked',
+      highlight: {
+        h: 'Every reply was scripted by hand',
+        p: 'These bots are predictable: each question maps to an intent and each intent to a block of code. That also made them rigid, because a new question meant a new intent and a code change. The limit pushed me towards the retrieval and agent projects that came later. These were prototypes, and there was no testing of how well the intent matching held up with real users.'
+      },
+      stack: {
+        'Chatbot': ['Dialogflow', 'Telegram'],
+        'Backend': ['Node.js', 'Express', 'Laravel', 'PHP'],
+        'Data': ['MongoDB', 'MySQL'],
+        'Hosting': ['Vercel']
+      }
+    },
+
+    {
+      id: 'bolta-risala',
+      title: 'Bolta Risala',
+      cat: 'Web App / Speech',
+      icon: 'fa-microchip',
+      tone: 2,
+      year: '2024',
+      type: 'Work project',
+      role: 'Designed and built alone, end to end',
+      status: 'Early prototype',
+      tagline: 'A text-to-speech web app that turns written Urdu and English into audio, using two voice engines.',
+      problem: 'Written religious text had to be turned into spoken audio. The text mixes Urdu, English and Arabic script, and it was not clear which voice engine would sound right.',
+      built: 'I built this alone as an early prototype. A signed-in user pastes text and picks a voice engine. The app generates an MP3, saves it with its text and lists every past generation, so the two engines can be compared on the same passages.',
+      features: [
+        'Two voice engines side by side: Google text-to-speech and ElevenLabs multilingual v2, each with its own button',
+        'ElevenLabs voice settings fixed for stability and similarity, so the same text sounds consistent from run to run',
+        'Every generated MP3 stored with its source text, in a history page that lists the newest first and plays back in the browser',
+        'A live character count on the input, to keep passages within what the engines accept',
+        'Login-protected pages for the converter, the history and the dictionary',
+        'A data-dictionary page for pairs of an actual word and a replacement word, started as a way to fix how certain words are pronounced'
+      ],
+      flow: [
+        ['TEXT', 'Passage pasted in, with a live character count'],
+        ['ENGINE', 'Google TTS or ElevenLabs generates the audio', 'core'],
+        ['SAVE', 'MP3 stored together with its text'],
+        ['PLAY', 'History page to compare and replay', 'store']
+      ],
+      highlight: {
+        h: 'Built to compare voices, and unfinished',
+        p: 'Putting both engines next to each other made it easy to judge them on real passages. The pronunciation dictionary is the unfinished part: the pairs are stored and editable, but they are not yet applied to the text before it is spoken. It is a prototype, with no testing of voice quality beyond listening.'
+      },
+      stack: {
+        'Backend': ['Django', 'Python'],
+        'Voice': ['Google TTS (gTTS)', 'ElevenLabs'],
+        'Frontend': ['HTML', 'JavaScript']
       }
     }
   ];
