@@ -176,6 +176,47 @@
     },
 
     {
+      id: 'gearflow',
+      tags: ['web'],
+      featured: true,
+      title: 'GearFlow',
+      cat: 'Operations / Inventory',
+      icon: 'fa-layer-group',
+      tone: 3,
+      year: '2026',
+      type: 'Client project',
+      role: 'Lead developer, built end to end',
+      status: 'Delivered, in production',
+      tagline: 'Gear lending for a training organisation: check out, reserve, scan and inspect equipment.',
+      problem: 'A training organisation tracked the safety gear its instructors take to courses through website forms and spreadsheets. Nobody could see who held what, what was overdue or what was due for inspection.',
+      built: 'A server-rendered Laravel app with one sign-in for two roles. Instructors check gear out against a training event, reserve it and check it back in, mostly by scanning QR codes on a phone. Admins run the inventory, events, course gear requirements, accounts, imports, inspections and settings. I led it and built it end to end, from the database to the screens, through several rounds of client feedback.',
+      features: [
+        'Four inventory types: Components, Configurations and Kits, which nest inside each other, plus counted Consumables with a stock ledger',
+        'Check-out, reserve and check-in wizards whose drafts are stored in the database, so an instructor can pick up on another device',
+        'QR codes on every item, a camera scanner and typed IDs, with one search for every list (any word order, serials and ID shorthand)',
+        'Annual inspections, lifespans and expiry, and nightly jobs that flag overdue items and release reservations once an event is over',
+        'An Outstanding screen showing who holds what, overdue badges, check-in on an instructor\'s behalf, and a full audit log',
+        'CSV and XLSX import and export for inventory and events, with about 1,090 feature tests guarding the business rules'
+      ],
+      flow: [
+        ['SCAN', 'QR code, typed ID or search on a phone'],
+        ['CHECK', 'Availability, nesting and inspection rules applied', 'core'],
+        ['LEND', 'Checked out or reserved against an event'],
+        ['RECORD', 'History, audit log and nightly status checks', 'store']
+      ],
+      highlight: {
+        h: 'Nesting rules live in one place',
+        p: 'A Component can sit in a Configuration or a Kit, and Kits can hold Kits, so a problem with one item affects everything above it. The containment rules live only in one service, with database unique indexes as a backstop. A parent keeps its own status and shows an effective status worked out from its children, so a child\'s fault is never written into the parent.'
+      },
+      stack: {
+        'Backend': ['Laravel 13', 'PHP 8.3', 'MySQL 8', 'Scheduler'],
+        'Frontend': ['Blade', 'Bootstrap 5', 'Vanilla JS'],
+        'Scanning': ['jsQR camera scanner', 'bacon-qr-code'],
+        'Data': ['PhpSpreadsheet import and export', 'PHPUnit']
+      }
+    },
+
+    {
       id: 'kpi-chat-agent',
       tags: ['ai'],
       featured: true,
